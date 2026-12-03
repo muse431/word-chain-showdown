@@ -2,6 +2,9 @@
 
 [![make.fun · u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01.svg)](https://make.fun/bounty/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01?utm_source=github&utm_medium=readme&utm_campaign=word-chain-showdown)
 
+![Live rank](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muse431/word-chain-showdown/rank.svg)
+![Live reward](https://make.fun/badge/u-janzen-madsen-2-build-a-word-game-people-want-to-1f4a2f01/muse431/word-chain-showdown/reward.svg)
+
 **LAST LETTER — Word Chain Showdown.** A word-chain duel against Lexibot, a smug robot rival: take turns playing words that start with the last letter of the previous word, never repeat, beat the shrinking clock — and end your words on trap letters like X, Z and Q to leave the bot with almost nothing to play.
 
 ## Play it
