@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LAST LETTER — Word Chain Showdown: chain words against Lexibot the robot and trap it on X, Z, Q, J and V endings.">
+<title>LAST LETTER — Word Chain Showdown</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🔤</text></svg>">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="brand">LAST<b>LETTER</b></div>
+    <div class="hud-mid">
+      <div class="hud-box"><label>SCORE</label><strong id="score">0</strong></div>
+      <div class="hud-box"><label>COMBO</label><strong id="combo">x1</strong></div>
+      <div class="hud-box"><label>CHAIN</label><strong id="chain-count">0</strong></div>
+    </div>
+    <div class="hud-box lives-box"><label>LIVES</label><strong id="lives">♥♥♥</strong></div>
+  </header>
+
+  <main id="arena">
+    <aside id="side">
+      <div id="letter-panel">
+        <label>YOUR WORD MUST START WITH</label>
+        <div id="ring-wrap">
+          <svg id="ring" width="190" height="190" viewBox="0 0 190 190" aria-hidden="true">
+            <circle class="ring-bg" cx="95" cy="95" r="84"></circle>
+            <circle id="ring-fg" cx="95" cy="95" r="84"></circle>
+          </svg>
+          <div id="required-letter">?</div>
+          <div id="seconds">13</div>
+        </div>
+        <p id="turn-note">Lexibot is waiting…</p>
+      </div>
+      <div id="bot-card">
+        <div class="bot-head"><span class="bot-face">🤖</span> LEXIBOT</div>
+        <p id="bot-status">Ready when you are.</p>
+        <div id="pool"></div>
+      </div>
+    </aside>
+
+    <section id="playfield">
+      <div id="chain" aria-label="The word chain so far"></div>
+      <form id="word-form" autocomplete="off">
+        <input id="word-input" type="text" placeholder="type a word…" maxlength="10"
+               aria-label="Your word" spellcheck="false" enterkeyhint="go">
+        <button id="word-send" type="submit">ENTER ⏎</button>
+      </form>
+      <p id="hint">End a word on <b>X Z Q J V</b> to trap Lexibot — few words start there.</p>
+    </section>
+  </main>
+
+  <div id="pops" aria-hidden="true"></div>
+
+  <section id="screen-start" class="overlay">
+    <h1>LAST <span>LETTER</span></h1>
+    <p class="tagline">WORD CHAIN SHOWDOWN — out-chain the robot, or trap it.</p>
+    <div class="howto">
+      <h2>HOW TO PLAY</h2>
+      <ol>
+        <li>Chain words with <b>Lexibot</b>: every word must start with the <b>last letter</b> of the word before it. No repeats.</li>
+        <li>Beat the <b>countdown ring</b> — it shrinks as the chain grows. A late, repeated or unknown word costs a <b>life</b>. You have <b>3</b>.</li>
+        <li><b>Controls:</b> type a word, press <b>ENTER</b>. Longer words score more.</li>
+      </ol>
+      <p class="twist">🎯 THE TRAP — end a word on <b>X, Z, Q, J or V</b>. Few words start there,
+        so Lexibot's pool runs dry and it <b>stalls: +50</b>. Chain trap endings to raise your <b>COMBO</b>.</p>
+      <p class="bank">Word bank: <b data-words>0</b> words, lengths 3–10. One duel ≈ 2 minutes.</p>
+    </div>
+    <button class="big-btn" data-start>▶ START THE CHAIN</button>
+  </section>
+
+  <section id="screen-over" class="overlay" hidden>
+    <h1 class="over-title">GAME OVER</h1>
+    <p class="tagline" data-verdict></p>
+    <div class="stats">
+      <div class="stat"><label>FINAL SCORE</label><strong data-stat="score">0</strong></div>
+      <div class="stat"><label>CHAIN LENGTH</label><strong data-stat="chain">0</strong></div>
+      <div class="stat"><label>LONGEST WORD</label><strong data-stat="longest">—</strong></div>
+      <div class="stat"><label>BEST COMBO</label><strong data-stat="combo">x1</strong></div>
+      <div class="stat"><label>LEXIBOT STUMPS</label><strong data-stat="stumps">0</strong></div>
+    </div>
+    <button class="big-btn" data-restart>↻ PLAY AGAIN</button>
+  </section>
+</div>
+<p id="status" role="status" aria-live="polite"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+/* style.css — LAST LETTER — Word Chain Showdown.
+   A dark arena, two colours of brick (teal = you, violet = Lexibot), gold for
+   trap letters, and type big enough to read when the screenshots shrink. */
+
+:root {
+  --bg: #0b0e1a;
+  --panel: #151a2e;
+  --panel-2: #1c2340;
+  --ink: #eef1ff;
+  --dim: #9aa3c7;
+  --you: #2dd4bf;
+  --bot: #a78bfa;
+  --gold: #fbbf24;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --line: #2a3358;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: radial-gradient(1100px 600px at 50% -10%, #1b2350 0%, var(--bg) 60%);
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  overflow: hidden;
+}
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#app { position: relative; height: 100vh; display: flex; flex-direction: column; padding: 14px 22px 16px; }
+
+/* ---- HUD ---- */
+#hud { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { font-size: 30px; font-weight: 800; letter-spacing: 2px; color: var(--ink); }
+.brand b { color: var(--you); }
+.hud-mid { display: flex; gap: 12px; }
+.hud-box {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 12px;
+  padding: 6px 18px; text-align: center; min-width: 118px;
+}
+.hud-box label { display: block; font-size: 12px; letter-spacing: 3px; color: var(--dim); font-weight: 700; }
+.hud-box strong { font-size: 30px; line-height: 1.05; }
+#lives { color: var(--bad); letter-spacing: 4px; }
+#combo { color: var(--gold); }
+
+/* ---- Arena layout ---- */
+#arena { flex: 1; display: flex; gap: 18px; margin-top: 14px; min-height: 0; }
+#side { width: 300px; display: flex; flex-direction: column; gap: 14px; }
+#playfield { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* ---- Required letter + timer ring ---- */
+#letter-panel {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+  padding: 14px; text-align: center;
+}
+#letter-panel label { font-size: 13px; letter-spacing: 2px; color: var(--dim); font-weight: 700; }
+#ring-wrap { position: relative; width: 190px; height: 190px; margin: 8px auto 2px; }
+#ring { transform: rotate(-90deg); }
+#ring circle { fill: none; stroke-width: 13; }
+.ring-bg { stroke: #232c52; }
+#ring-fg { stroke: var(--good); stroke-linecap: round; stroke-dasharray: 527.8; stroke-dashoffset: 0; }
+#required-letter {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 104px; font-weight: 900; color: var(--ink); text-transform: uppercase;
+  text-shadow: 0 0 34px rgba(45, 212, 191, 0.45);
+}
+#seconds {
+  position: absolute; left: 0; right: 0; bottom: 24px; text-align: center;
+  font-size: 21px; font-weight: 800; color: var(--dim);
+}
+#turn-note { margin: 4px 0 2px; font-size: 16px; color: var(--dim); min-height: 22px; }
+
+/* ---- Lexibot card + thinking slot ---- */
+#bot-card { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; flex: 1; }
+.bot-head { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: var(--bot); }
+.bot-face { font-size: 26px; }
+#bot-status { margin: 8px 0 12px; font-size: 17px; color: var(--ink); min-height: 44px; }
+#pool { border-top: 2px dashed var(--line); padding-top: 10px; }
+.pool-head { font-size: 15px; font-weight: 700; color: var(--dim); letter-spacing: 0.4px; }
+.pips { display: flex; gap: 5px; margin-top: 8px; align-items: center; }
+.pips i { width: 16px; height: 16px; border-radius: 50%; background: var(--bot); display: block; }
+.pips b { color: var(--bot); font-size: 20px; }
+#pool.panic .pool-head { color: var(--bad); }
+#pool.panic .pips i { background: var(--bad); animation: blink 0.5s steps(2) infinite; }
+#pool.empty .pool-head { color: var(--bad); font-weight: 900; }
+@keyframes blink { 50% { opacity: 0.25; } }
+
+/* ---- The chain ---- */
+#chain {
+  flex: 1; overflow-y: auto; background: var(--panel); border: 2px solid var(--line);
+  border-radius: 16px; padding: 18px; display: flex; flex-wrap: wrap; align-content: flex-start;
+  align-items: center; gap: 10px 8px;
+}
+.brick {
+  position: relative; border-radius: 12px; padding: 12px 16px 16px;
+  font-size: 27px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  border: 3px solid transparent;
+}
+.brick.you { background: #0d3f3a; border-color: var(--you); color: #d9fffa; }
+.brick.bot { background: #2c2150; border-color: var(--bot); color: #ece5ff; }
+.brick small {
+  position: absolute; left: 10px; bottom: 2px; font-size: 9px; letter-spacing: 2px; opacity: 0.75;
+}
+.brick .fl { text-decoration: underline; text-underline-offset: 4px; }
+.brick .ll { font-weight: 900; }
+.brick .ll.hard { color: var(--gold); text-shadow: 0 0 12px rgba(251, 191, 36, 0.7); }
+.brick.fresh { animation: brick-in 0.35s ease-out; }
+@keyframes brick-in { from { transform: scale(0.6); opacity: 0; } }
+.arrow { color: var(--dim); font-size: 20px; }
+
+/* ---- Input row ---- */
+#word-form { display: flex; gap: 12px; margin-top: 14px; }
+#word-input {
+  flex: 1; font-size: 34px; font-weight: 700; padding: 12px 18px; border-radius: 14px;
+  border: 3px solid var(--line); background: var(--panel-2); color: var(--ink);
+  text-transform: uppercase; outline: none; letter-spacing: 2px;
+}
+#word-input:focus { border-color: var(--you); }
+#word-input::placeholder { color: #55608c; text-transform: none; letter-spacing: 0; }
+#word-send {
+  font-size: 24px; font-weight: 900; letter-spacing: 1px; padding: 0 30px; border-radius: 14px;
+  border: 0; background: var(--you); color: #04211d; cursor: pointer;
+}
+#word-send:hover { filter: brightness(1.1); }
+#hint { margin: 10px 2px 0; font-size: 17px; color: var(--dim); }
+#hint b { color: var(--gold); }
+#hint.error { color: var(--bad); font-weight: 700; }
+
+/* ---- Feedback pops ---- */
+#pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.pop {
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
+  font-size: 46px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65); animation: pop-float 1.5s ease-out forwards;
+}
+.pop.good { color: var(--good); }
+.pop.bad { color: var(--bad); }
+.pop.combo { color: var(--gold); font-size: 56px; }
+.pop.stump { color: var(--bot); font-size: 52px; }
+.pop.info { color: var(--ink); }
+.pop.sticky { animation: none; }
+@keyframes pop-float {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
+  15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  30% { transform: translate(-50%, -55%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+}
+.shake { animation: shake 0.4s ease-in-out; }
+@keyframes shake { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+.flash-gold { animation: flash-gold 0.6s ease-out; }
+.flash-red { animation: flash-red 0.6s ease-out; }
+@keyframes flash-gold { 0% { box-shadow: 0 0 0 5px var(--gold); } }
+@keyframes flash-red { 0% { box-shadow: 0 0 0 5px var(--bad); } }
+
+/* ---- Overlays: start + game over ---- */
+.overlay {
+  position: absolute; inset: 0; background: rgba(7, 9, 20, 0.93);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 30px; text-align: center; z-index: 5;
+}
+.overlay[hidden] { display: none; }
+.overlay h1 { font-size: 92px; margin: 0; letter-spacing: 4px; font-weight: 900; }
+.overlay h1 span { color: var(--you); }
+.over-title { color: var(--bad); }
+.tagline { font-size: 24px; color: var(--dim); margin: 8px 0 20px; font-weight: 600; }
+.howto {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 16px;
+  padding: 18px 28px; max-width: 880px; text-align: left;
+}
+.howto h2 { margin: 0 0 10px; font-size: 22px; letter-spacing: 3px; color: var(--you); }
+.howto ol { margin: 0; padding-left: 24px; font-size: 20px; line-height: 1.45; }
+.howto .twist {
+  margin: 14px 0 0; font-size: 20px; line-height: 1.45; background: #2c2150;
+  border: 2px solid var(--bot); border-radius: 12px; padding: 10px 14px;
+}
+.howto .twist b { color: var(--gold); }
+.howto .bank { margin: 12px 0 0; font-size: 16px; color: var(--dim); }
+.big-btn {
+  margin-top: 24px; font-size: 30px; font-weight: 900; letter-spacing: 1px;
+  padding: 16px 44px; border-radius: 16px; border: 0; cursor: pointer;
+  background: var(--you); color: #04211d;
+}
+.big-btn:hover { filter: brightness(1.12); }
+.stats { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.stat {
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+  padding: 14px 22px; min-width: 168px;
+}
+.stat label { display: block; font-size: 13px; letter-spacing: 2px; color: var(--dim); font-weight: 700; }
+.stat strong { font-size: 40px; }
+
+/* Shorter viewports: keep the whole duel on one screen. */
+@media (max-height: 740px) {
+  .overlay h1 { font-size: 64px; }
+  .howto ol, .howto .twist { font-size: 17px; }
+  #required-letter { font-size: 84px; }
+  #ring-wrap { width: 150px; height: 150px; }
+  #ring { width: 150px; height: 150px; }
+  .brick { font-size: 22px; padding: 9px 13px 14px; }
+}
+
+/* Respect players who ask for stillness: pops and bricks appear without motion. */
+@media (prefers-reduced-motion: reduce) {
+  .pop, .brick.fresh, .shake, .flash-gold, .flash-red, #pool.panic .pips i { animation: none; }
+  .pop { opacity: 1; }
+}
