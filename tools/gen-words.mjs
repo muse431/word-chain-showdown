@@ -345,8 +345,9 @@ transfer* transform transfuse transgress transit translate transmit* transpire t
 trap* trash travel traverse tread treasure treat trek* tremble trench trend trespass trial triangle trick
 trickle trigger trim* trip* triumph trivialize troop trot* trouble trounce truce truck trudge trumpet
 truncate trunk truss trust try tub tube tuck tug* tumble tune tunnel turf turmoil turn tutor tweak twiddle
-twig twin* twine twinge twinkle twirl twist twitch type typify
-`;
+twig twin* twine twinge twinkle twirl twist twitch type typify xerox xray zap*
+`; // VERBS: xerox/xray expand to xeroxes/xeroxed/xeroxing and xrays/xrayed/xraying;
+// zap* doubles its consonant: zapped/zapping. These feed the hard-letter pools.
 
 // ---- regular countable nouns (plural formed with sForm) ----
 const NOUNS = `
@@ -519,14 +520,14 @@ wheat wheel when where whether which while whine whip whirl whisk whisper whistl
 why wide widow width wife wild will win wind window wine wing wink winner winter wipe wire wisdom wise wish
 withdraw witness wobble wolf woman wonder wood wool word work world worm worn worry worship worth would wound
 wrap wrath wreck wreath wrist write wrong yard yarn yawn year yearn yeast yell yellow yelp yes yet yield yoga
-yoke yolk young youth zeal zebra zero zest zigzag zinc zip zone zoo zoom
+yoke yolk young youth zeal zebra zero zest zigzag zinc zip zone zoo zoom xebec xenon xylem xylitol xylophone zombie zipper zookeeper
 `;
 
 // ---- extra vocabulary: hard-letter coverage (x / z / j / v / q starts) + tech ----
 const EXTRA_WORDS = `
-xenon xerox xylem xylophone xray onyx lynx jinx oryx ibex helix latex vortex cortex climax paradox sphinx
-toolbox inbox detox annex appendix matrix proxy flux zany zealot zenith zephyr zeppelin zillion zinnia zircon
-zodiac zonal zonked zucchini zulu zumba quiche quinoa quiver quarry quartz quash quell valor vampire vanilla
+xenon xerox xylem xylophone xray xebec xeric xerography xmas xylitol onyx lynx jinx oryx ibex helix latex vortex cortex climax paradox sphinx
+toolbox inbox detox annex appendix matrix proxy flux zany zealot zealous zenith zephyr zeppelin zillion zinnia zircon
+zodiac zonal zonked zucchini zulu zumba zesty zoology quiche quinoa quiver quarry quartz quash quell valor vampire vanilla
 vanity vase veal vector veer vegan veneer venom verge versus vest vitamin vowel voter vouch laptop desktop
 website internet software hardware keyboard smartphone tablet charger robot camera laptop monitor screen
 battery rocket satellite astronaut galaxy meteor comet orbit lunar solar nebula quasar pulsar zenith
