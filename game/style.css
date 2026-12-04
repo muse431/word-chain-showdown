@@ -75,6 +75,12 @@ body {
 #bot-card { background: var(--panel); border: 2px solid var(--line); border-radius: 16px; padding: 14px 16px; flex: 1; }
 .bot-head { font-size: 22px; font-weight: 900; letter-spacing: 2px; color: var(--bot); }
 .bot-face { font-size: 26px; }
+/* v2: the big mood word under Lexibot's name — CALM / WORRIED / PANICKED — so
+   its panic reads in a still screenshot, not just in motion. */
+.bot-mood { font-size: 32px; font-weight: 900; letter-spacing: 4px; margin: 2px 0 0; }
+.bot-mood.mood-calm { color: var(--good); }
+.bot-mood.mood-worried { color: var(--warn); }
+.bot-mood.mood-panicked { color: var(--bad); animation: blink 0.5s steps(2) infinite; }
 #bot-status { margin: 8px 0 12px; font-size: 17px; color: var(--ink); min-height: 44px; }
 #pool { border-top: 2px dashed var(--line); padding-top: 10px; }
 .pool-head { font-size: 15px; font-weight: 700; color: var(--dim); letter-spacing: 0.4px; }
@@ -131,14 +137,17 @@ body {
 #pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .pop {
   position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
-  font-size: 46px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
-  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65); animation: pop-float 1.5s ease-out forwards;
+  font-size: 68px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.9);
+  animation: pop-float 1.5s ease-out forwards;
 }
 .pop.good { color: var(--good); }
 .pop.bad { color: var(--bad); }
-.pop.combo { color: var(--gold); font-size: 56px; }
-.pop.stump { color: var(--bot); font-size: 52px; }
+.pop.combo { color: var(--gold); font-size: 80px; }
+.pop.stump { color: #d6bcff; font-size: 76px; }
 .pop.info { color: var(--ink); }
+/* v2: the flame badge beside the COMBO box — a streak you can see at a glance. */
+#flame { font-size: 26px; vertical-align: middle; margin-left: 2px; }
 .pop.sticky { animation: none; }
 @keyframes pop-float {
   0% { opacity: 0; transform: translate(-50%, -30%) scale(0.7); }
@@ -189,6 +198,12 @@ body {
 }
 .stat label { display: block; font-size: 13px; letter-spacing: 2px; color: var(--dim); font-weight: 700; }
 .stat strong { font-size: 40px; }
+/* v2: the hot-streak badge on the game-over screen, shown when best combo >= 2. */
+.flame-badge {
+  margin: 18px 0 0; font-size: 30px; font-weight: 900; letter-spacing: 1px;
+  color: var(--gold); text-shadow: 0 0 18px rgba(251, 191, 36, 0.5);
+}
+.flame-badge[hidden] { display: none; }
 
 /* Shorter viewports: keep the whole duel on one screen. */
 @media (max-height: 740px) {

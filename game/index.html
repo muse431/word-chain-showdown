@@ -14,7 +14,7 @@
     <div class="brand">LAST<b>LETTER</b></div>
     <div class="hud-mid">
       <div class="hud-box"><label>SCORE</label><strong id="score">0</strong></div>
-      <div class="hud-box"><label>COMBO</label><strong id="combo">x1</strong></div>
+      <div class="hud-box"><label>COMBO</label><strong id="combo">x1</strong><span id="flame" hidden>🔥</span></div>
       <div class="hud-box"><label>CHAIN</label><strong id="chain-count">0</strong></div>
     </div>
     <div class="hud-box lives-box"><label>LIVES</label><strong id="lives">♥♥♥</strong></div>
@@ -35,7 +35,8 @@
         <p id="turn-note">Lexibot is waiting…</p>
       </div>
       <div id="bot-card">
-        <div class="bot-head"><span class="bot-face">🤖</span> LEXIBOT</div>
+        <div class="bot-head"><span class="bot-face" id="bot-face">🤖</span> LEXIBOT</div>
+        <div id="bot-mood" class="bot-mood mood-calm">CALM</div>
         <p id="bot-status">Ready when you are.</p>
         <div id="pool"></div>
       </div>
@@ -74,6 +75,7 @@
   <section id="screen-over" class="overlay" hidden>
     <h1 class="over-title">GAME OVER</h1>
     <p class="tagline" data-verdict></p>
+    <p class="flame-badge" data-flame hidden>🔥 HOT STREAK</p>
     <div class="stats">
       <div class="stat"><label>FINAL SCORE</label><strong data-stat="score">0</strong></div>
       <div class="stat"><label>CHAIN LENGTH</label><strong data-stat="chain">0</strong></div>
