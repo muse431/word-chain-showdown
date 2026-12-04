@@ -2,6 +2,9 @@
 // (+70, COMBO x3, LEXIBOT STUMPED! +50, -1 LIFE), a red shake for a rejected
 // word and a gold flash for a trap ending. Every pop is plain DOM with a CSS
 // animation; in screenshot scenes a pop can be made sticky so it stays framed.
+// v2: pops are bigger, and a combo lights the flame badge beside the COMBO box
+// (setFlame): one flame at x2, two at x3+, so a hot streak is visible even
+// between pops.
 
 let layer = null;
 
@@ -42,4 +45,22 @@ export function flash(el, kind) {
   el.classList.remove('flash-gold', 'flash-red');
   void el.offsetWidth;
   el.classList.add(cls);
+}
+
+/**
+ * Light (or douse) the flame badge beside the COMBO box. A combo of 2 shows one
+ * flame, 3 or more shows two — the streak stays visible after the pop fades.
+ * A broken combo (combo < 2) hides the badge again.
+ */
+export function setFlame(el, combo) {
+  if (!el) return;
+  if (combo >= 3) {
+    el.hidden = false;
+    el.textContent = '🔥🔥';
+  } else if (combo === 2) {
+    el.hidden = false;
+    el.textContent = '🔥';
+  } else {
+    el.hidden = true;
+  }
 }

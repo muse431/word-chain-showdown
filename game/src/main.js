@@ -6,12 +6,14 @@
 // trap letter and pays the stump bonus. Invalid words and timeouts cost the
 // player a life; at zero lives the duel ends on the game-over screen.
 // The ?shot= scenes at the bottom stage deterministic frames for screenshots.
+// v2: every pool render also updates Lexibot's face + big mood word (botMood),
+// and every scored word updates the combo flame badge (setFlame).
 import { isWord, poolFor, poolSize, validate, wordCount } from './word-bank.js';
 import { createScore, STUMP_BONUS } from './score.js';
-import { takeTurn, thinkMs } from './lexibot.js';
+import { takeTurn, thinkMs, botMood } from './lexibot.js';
 import { TurnTimer, turnSeconds } from './timer.js';
 import { renderChain, renderPool } from './chain-board.js';
-import { initFeedback, pop, shake, flash } from './feedback.js';
+import { initFeedback, pop, shake, flash, setFlame } from './feedback.js';
 import { fillStart, fillGameOver } from './screens.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +22,7 @@ const els = {
   chain: $('chain'), pool: $('pool'), letter: $('required-letter'), seconds: $('seconds'),
   note: $('turn-note'), botStatus: $('bot-status'), form: $('word-form'), input: $('word-input'),
   hint: $('hint'), start: $('screen-start'), over: $('screen-over'), app: $('app'),
-  status: $('status'),
+  status: $('status'), flame: $('flame'), botFace: $('bot-face'), botMood: $('bot-mood'),
 };
 const RING_CIRCUMFERENCE = 527.8; // 2 * pi * r(84), matches style.css
 const timer = new TurnTimer($('ring-fg'), els.seconds, RING_CIRCUMFERENCE);
@@ -47,6 +49,7 @@ function updateHud() {
   els.combo.textContent = `x${Math.max(1, G.score.combo)}`;
   els.chainCount.textContent = String(G.chain.length);
   els.lives.textContent = '♥'.repeat(G.lives) + '♡'.repeat(Math.max(0, 3 - G.lives));
+  setFlame(els.flame, G.score.combo);
 }
 
 function setHint(text, isError = false) {
@@ -54,8 +57,18 @@ function setHint(text, isError = false) {
   els.hint.classList.toggle('error', isError);
 }
 
+/** Show Lexibot's mood from the pool it faces: face + big status word. */
+function showBotMood(poolCount) {
+  const mood = botMood(poolCount);
+  els.botFace.textContent = mood.face;
+  els.botMood.textContent = mood.word;
+  els.botMood.className = `bot-mood mood-${mood.cls}`;
+}
+
 function showPoolFor(letter) {
-  renderPool(els.pool, letter, poolSize(letter, G.used));
+  const count = poolSize(letter, G.used);
+  renderPool(els.pool, letter, count);
+  showBotMood(count);
 }
 
 function startDuel() {
@@ -136,7 +149,7 @@ function submitWord(raw) {
   renderChain(els.chain, G.chain);
   const scored = G.score.scoreWord(word);
   pop(`+${scored.points}`, 'good');
-  if (scored.combo >= 2) pop(`COMBO x${scored.combo}`, 'combo');
+  if (scored.combo >= 2) pop(`🔥 COMBO x${scored.combo} 🔥`, 'combo');
   else if (scored.hard) pop('TRAP ENDING!', 'combo');
   if (scored.hard) flash(els.chain, 'gold');
   setHint(scored.hard
@@ -246,13 +259,18 @@ function stageShot(name) {
     G.score.scoreWord('trumpet');
     const onyx = G.score.scoreWord('onyx');
     G.score.awardStump();
+    // Earlier in this duel the X pool was drained link by link (off-screen
+    // bricks); only 3 X words are left, so the pool reads PANICKED.
+    for (const w of ['xebec', 'xebecs', 'xenon', 'xenons', 'xeric', 'xerography',
+      'xerox', 'xeroxed', 'xeroxes', 'xeroxing', 'xmas', 'xray', 'xrayed',
+      'xraying', 'xrays', 'xylem', 'xylitols', 'xylophone']) G.used.add(w);
     G.required = 'x';
     els.letter.textContent = 'X';
     timer.setFraction(0.8, 10);
     showPoolFor('x');
     els.pool.classList.add('panic');
     pop('LEXIBOT STUMPED! +50', 'stump', { sticky: true });
-    els.botStatus.textContent = '⚡ X?! I… I have nothing. I stall.';
+    els.botStatus.textContent = '⚡ Only 3 X words left — I… I stall!';
     els.note.textContent = 'Lexibot stalled — play another X word!';
     setHint(`ONYX ends on a trap letter — and it paid +${onyx.points}.`);
     updateHud();
@@ -269,6 +287,6 @@ function stageShot(name) {
   els.botStatus.textContent = 'Lexibot plays ONYX. X is a tough one…';
   els.note.textContent = 'Your move — beat the ring.';
   els.input.value = 'xe';
-  setHint('Words starting with X are rare — but XENON is in the bank.');
+  setHint('Only 21 words start with X — but XENON is in the bank.');
   updateHud();
 }

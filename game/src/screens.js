@@ -2,6 +2,8 @@
 // also the how-to-play panel the screenshots carry to the judge, and the game
 // over screen with the duel's final numbers. Both are filled into overlay
 // elements declared in index.html; showing and hiding them is main.js's job.
+// v2: a best combo of 2 or more earns a 🔥 HOT STREAK badge on the game-over
+// screen, so a hot duel is remembered at a glance.
 
 /** Fill the start overlay: title, the rules in three lines, controls, the twist. */
 export function fillStart(root, { wordTotal, onStart }) {
@@ -26,6 +28,12 @@ export function fillGameOver(root, stats, { onRestart }) {
   root.querySelector('[data-stat="longest"]').textContent = stats.longest ? stats.longest.toUpperCase() : '—';
   root.querySelector('[data-stat="combo"]').textContent = `x${Math.max(1, stats.bestCombo)}`;
   root.querySelector('[data-stat="stumps"]').textContent = String(stats.stumps);
+  const flame = root.querySelector('[data-flame]');
+  if (flame) {
+    const hot = stats.bestCombo >= 2;
+    flame.hidden = !hot;
+    if (hot) flame.textContent = `🔥 HOT STREAK — BEST COMBO x${stats.bestCombo}`;
+  }
   const button = root.querySelector('[data-restart]');
   button.onclick = onRestart;
 }
