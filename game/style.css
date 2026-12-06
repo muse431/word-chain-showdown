@@ -47,7 +47,7 @@ body {
 /* ---- Arena layout ---- */
 #arena { flex: 1; display: flex; gap: 18px; margin-top: 14px; min-height: 0; }
 #side { width: 300px; display: flex; flex-direction: column; gap: 14px; }
-#playfield { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#playfield { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
 
 /* ---- Required letter + timer ring ---- */
 #letter-panel {
@@ -65,10 +65,9 @@ body {
   font-size: 104px; font-weight: 900; color: var(--ink); text-transform: uppercase;
   text-shadow: 0 0 34px rgba(45, 212, 191, 0.45);
 }
-#seconds {
-  position: absolute; left: 0; right: 0; bottom: 24px; text-align: center;
-  font-size: 21px; font-weight: 800; color: var(--dim);
-}
+#seconds-line { margin-top: 6px; font-size: 22px; font-weight: 800; color: var(--dim); }
+#seconds-line #seconds { color: var(--ink); font-size: 26px; }
+#seconds-line #seconds.urgent { color: var(--bad); animation: blink 0.5s steps(2) infinite; }
 #turn-note { margin: 4px 0 2px; font-size: 16px; color: var(--dim); min-height: 22px; }
 
 /* ---- Lexibot card + thinking slot ---- */
@@ -84,6 +83,8 @@ body {
 #bot-status { margin: 8px 0 12px; font-size: 17px; color: var(--ink); min-height: 44px; }
 #pool { border-top: 2px dashed var(--line); padding-top: 10px; }
 .pool-head { font-size: 15px; font-weight: 700; color: var(--dim); letter-spacing: 0.4px; }
+.pool-examples { margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: 1px; color: var(--ink); text-transform: uppercase; }
+.pool-examples span { color: var(--dim); font-weight: 700; }
 .pips { display: flex; gap: 5px; margin-top: 8px; align-items: center; }
 .pips i { width: 16px; height: 16px; border-radius: 50%; background: var(--bot); display: block; }
 .pips b { color: var(--bot); font-size: 20px; }
@@ -100,7 +101,7 @@ body {
 }
 .brick {
   position: relative; border-radius: 12px; padding: 12px 16px 16px;
-  font-size: 27px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+  font-size: 30px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
   border: 3px solid transparent;
 }
 .brick.you { background: #0d3f3a; border-color: var(--you); color: #d9fffa; }
@@ -108,6 +109,7 @@ body {
 .brick small {
   position: absolute; left: 10px; bottom: 2px; font-size: 9px; letter-spacing: 2px; opacity: 0.75;
 }
+.brick .trap-tag { left: auto; right: 10px; color: var(--gold); opacity: 1; font-weight: 900; }
 .brick .fl { text-decoration: underline; text-underline-offset: 4px; }
 .brick .ll { font-weight: 900; }
 .brick .ll.hard { color: var(--gold); text-shadow: 0 0 12px rgba(251, 191, 36, 0.7); }
@@ -133,17 +135,35 @@ body {
 #hint b { color: var(--gold); }
 #hint.error { color: var(--bad); font-weight: 700; }
 
-/* ---- Feedback pops ---- */
-#pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+/* ---- The last-play strip: every score, combo, stump and lost life stays on
+   screen in big type after its floating pop fades, so a still frame still
+   shows what just happened. ---- */
+#last-play {
+  margin-top: 12px; min-height: 52px; display: flex; align-items: center; justify-content: center;
+  font-size: 31px; font-weight: 900; letter-spacing: 1px; text-align: center;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 14px;
+  color: var(--dim); padding: 6px 14px;
+}
+#last-play.good { color: var(--good); border-color: var(--good); }
+#last-play.combo { color: var(--gold); border-color: var(--gold); }
+#last-play.stump { color: #d6bcff; border-color: var(--bot); }
+#last-play.bad { color: var(--bad); border-color: var(--bad); }
+
+/* ---- Feedback pops: now centred over the playfield only, never over the
+   letter ring or the Lexibot card, and bigger at every kind. ---- */
+#pops { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 4; }
 .pop {
-  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
-  font-size: 68px; font-weight: 900; letter-spacing: 1px; white-space: nowrap;
+  position: absolute; left: 50%; top: 30%; transform: translate(-50%, -50%);
+  font-size: 76px; font-weight: 900; letter-spacing: 1px;
+  /* v3: pops may wrap to two lines instead of clipping — the stump callout
+     ("LEXIBOT STUMPED! +50") is wider than the playfield at one line. */
+  white-space: normal; text-align: center; max-width: 94%; line-height: 1.05;
   text-shadow: 0 4px 22px rgba(0, 0, 0, 0.65), 0 0 2px rgba(0, 0, 0, 0.9);
   animation: pop-float 1.5s ease-out forwards;
 }
 .pop.good { color: var(--good); }
-.pop.bad { color: var(--bad); }
-.pop.combo { color: var(--gold); font-size: 80px; }
+.pop.bad { color: var(--bad); font-size: 84px; }
+.pop.combo { color: var(--gold); font-size: 88px; }
 .pop.stump { color: #d6bcff; font-size: 76px; }
 .pop.info { color: var(--ink); }
 /* v2: the flame badge beside the COMBO box — a streak you can see at a glance. */
@@ -184,6 +204,8 @@ body {
   border: 2px solid var(--bot); border-radius: 12px; padding: 10px 14px;
 }
 .howto .twist b { color: var(--gold); }
+.howto .twist .pools { display: block; margin-top: 8px; font-size: 18px; color: var(--ink); }
+.howto .twist .pools b { color: var(--ink); }
 .howto .bank { margin: 12px 0 0; font-size: 16px; color: var(--dim); }
 .big-btn {
   margin-top: 24px; font-size: 30px; font-weight: 900; letter-spacing: 1px;

@@ -17,7 +17,7 @@
       <div class="hud-box"><label>COMBO</label><strong id="combo">x1</strong><span id="flame" hidden>🔥</span></div>
       <div class="hud-box"><label>CHAIN</label><strong id="chain-count">0</strong></div>
     </div>
-    <div class="hud-box lives-box"><label>LIVES</label><strong id="lives">♥♥♥</strong></div>
+    <div class="hud-box lives-box" id="lives-box"><label>LIVES</label><strong id="lives">♥♥♥</strong></div>
   </header>
 
   <main id="arena">
@@ -30,8 +30,8 @@
             <circle id="ring-fg" cx="95" cy="95" r="84"></circle>
           </svg>
           <div id="required-letter">?</div>
-          <div id="seconds">13</div>
         </div>
+        <div id="seconds-line">⏱ <span id="seconds">13</span>s left</div>
         <p id="turn-note">Lexibot is waiting…</p>
       </div>
       <div id="bot-card">
@@ -44,16 +44,16 @@
 
     <section id="playfield">
       <div id="chain" aria-label="The word chain so far"></div>
+      <div id="last-play" aria-live="polite"></div>
       <form id="word-form" autocomplete="off">
         <input id="word-input" type="text" placeholder="type a word…" maxlength="10"
                aria-label="Your word" spellcheck="false" enterkeyhint="go">
         <button id="word-send" type="submit">ENTER ⏎</button>
       </form>
       <p id="hint">End a word on <b>X Z Q J V</b> to trap Lexibot — few words start there.</p>
+      <div id="pops" aria-hidden="true"></div>
     </section>
   </main>
-
-  <div id="pops" aria-hidden="true"></div>
 
   <section id="screen-start" class="overlay">
     <h1>LAST <span>LETTER</span></h1>
@@ -66,7 +66,8 @@
         <li><b>Controls:</b> type a word, press <b>ENTER</b>. Longer words score more.</li>
       </ol>
       <p class="twist">🎯 THE TRAP — end a word on <b>X, Z, Q, J or V</b>. Few words start there,
-        so Lexibot's pool runs dry and it <b>stalls: +50</b>. Chain trap endings to raise your <b>COMBO</b>.</p>
+        so Lexibot's pool runs dry and it <b>stalls: +50</b>. Chain trap endings to raise your <b>COMBO</b>.
+        <span class="pools" data-pools></span></p>
       <p class="bank">Word bank: <b data-words>0</b> words, lengths 3–10. One duel ≈ 2 minutes.</p>
     </div>
     <button class="big-btn" data-start>▶ START THE CHAIN</button>
