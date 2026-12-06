@@ -42,9 +42,19 @@ export function poolSize(letter, used) {
 }
 
 /**
+ * Up to `n` unused words starting with `letter`, for the pool preview and for
+ * the "try e.g. XENON" hint when the player types a word the bank rejects.
+ */
+export function poolSamples(letter, used, n = 3) {
+  return poolFor(letter, used).slice(0, Math.max(0, n));
+}
+
+/**
  * Judge a word the player typed. Returns { ok: true } or
  * { ok: false, reason, message } with reason one of
  * 'empty' | 'short' | 'letter' | 'repeat' | 'unknown'.
+ * v3: a rejected word names a word that WOULD work (first of the pool), so a
+ * "not in the bank" never leaves the player guessing what is legal.
  */
 export function validate(raw, requiredLetter, used) {
   const word = (raw || '').trim().toLowerCase();
@@ -52,9 +62,18 @@ export function validate(raw, requiredLetter, used) {
   if (!/^[a-z]+$/.test(word)) return { ok: false, reason: 'unknown', message: 'Letters only — no spaces or symbols.' };
   if (word.length < 3) return { ok: false, reason: 'short', message: 'Words need at least 3 letters.' };
   if (requiredLetter && word[0] !== requiredLetter) {
-    return { ok: false, reason: 'letter', message: `Must start with ${requiredLetter.toUpperCase()}.` };
+    return { ok: false, reason: 'letter', message: `Must start with ${requiredLetter.toUpperCase()} — e.g. ${sampleWord(requiredLetter, used)}.` };
   }
   if (used.has(word)) return { ok: false, reason: 'repeat', message: 'Already in the chain — no repeats.' };
-  if (!SET.has(word)) return { ok: false, reason: 'unknown', message: 'Not in the word bank.' };
+  if (!SET.has(word)) {
+    return { ok: false, reason: 'unknown', message: `Not in the word bank — e.g. ${sampleWord(requiredLetter, used)} is.` };
+  }
   return { ok: true, word };
+}
+
+/** One unused word starting with `letter`, or '—' when the pool is dry. */
+function sampleWord(letter, used) {
+  if (!letter) return '—';
+  const samples = poolFor(letter, used);
+  return samples.length > 0 ? samples[0].toUpperCase() : '—';
 }

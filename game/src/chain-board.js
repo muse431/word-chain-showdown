@@ -6,6 +6,7 @@
 // It also draws Lexibot's "thinking slot": the visible pool of words that
 // could still answer, draining as the chain eats them.
 import { endsHard } from './score.js';
+import { poolSamples } from './word-bank.js';
 
 function brick(entry, isNewest) {
   const el = document.createElement('div');
@@ -22,6 +23,14 @@ function brick(entry, isNewest) {
   who.textContent = entry.by === 'you' ? 'YOU' : 'LEXIBOT';
   el.title = `${word.toUpperCase()} — ends on ${word[word.length - 1].toUpperCase()}`;
   el.append(first, middle, last, who);
+  // v3: a trap ending wears its own gold TRAP tag on the brick, so the twist
+  // is visible on the chain itself, not only in the score pop.
+  if (endsHard(word)) {
+    const trap = document.createElement('small');
+    trap.className = 'trap-tag';
+    trap.textContent = 'TRAP';
+    el.append(trap);
+  }
   return el;
 }
 
@@ -42,15 +51,24 @@ export function renderChain(container, entries) {
 
 /**
  * Show Lexibot's lifeline: how many unused words start with `letter`.
- * Pips cap at 12; a pool of 3 or fewer turns the slot panicked red.
+ * Pips cap at 12; a pool of 3 or fewer turns the slot panicked red and says
+ * so in words. v3: three sample words from the pool are printed under the
+ * pips, so the player (and a screenshot) can see what counts as a legal
+ * answer instead of only a number.
  */
-export function renderPool(el, letter, count) {
+export function renderPool(el, letter, count, used) {
   el.textContent = '';
   const head = document.createElement('div');
   head.className = 'pool-head';
-  head.textContent = count === 1
-    ? `1 word starts with ${letter.toUpperCase()}`
-    : `${count} words start with ${letter.toUpperCase()}`;
+  if (count === 0) {
+    head.textContent = `NO words start with ${letter.toUpperCase()} any more`;
+  } else if (count <= 3) {
+    head.textContent = `⚠ ONLY ${count} word${count === 1 ? '' : 's'} start${count === 1 ? 's' : ''} with ${letter.toUpperCase()} — TRAP!`;
+  } else {
+    head.textContent = count === 1
+      ? `1 word starts with ${letter.toUpperCase()}`
+      : `${count} words start with ${letter.toUpperCase()}`;
+  }
   const pips = document.createElement('div');
   pips.className = 'pips';
   const shown = Math.min(12, count);
@@ -64,6 +82,17 @@ export function renderPool(el, letter, count) {
     pips.append(more);
   }
   el.append(head, pips);
+  if (used && count > 0) {
+    const samples = poolSamples(letter, used, 3);
+    if (samples.length > 0) {
+      const examples = document.createElement('div');
+      examples.className = 'pool-examples';
+      const tag = document.createElement('span');
+      tag.textContent = 'e.g. ';
+      examples.append(tag, document.createTextNode(samples.map((w) => w.toUpperCase()).join(' · ')));
+      el.append(examples);
+    }
+  }
   el.classList.toggle('panic', count <= 3);
   el.classList.toggle('empty', count === 0);
 }

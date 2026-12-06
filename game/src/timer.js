@@ -26,6 +26,9 @@ export class TurnTimer {
     this.ring.style.strokeDashoffset = String(this.circumference * (1 - left));
     this.ring.style.stroke = left > 0.5 ? 'var(--good)' : left > 0.25 ? 'var(--warn)' : 'var(--bad)';
     this.label.textContent = String(seconds);
+    // v3: the last 3 seconds blink red, so the fuse running out is readable
+    // at a glance instead of only as a draining ring.
+    this.label.classList.toggle('urgent', seconds <= 3 && seconds > 0);
   }
 
   /** Start a fresh countdown of `seconds`; onExpire fires once at zero. */
@@ -54,6 +57,7 @@ export class TurnTimer {
     if (this.raf) cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.onExpire = null;
+    this.label.classList.remove('urgent');
   }
 }
 

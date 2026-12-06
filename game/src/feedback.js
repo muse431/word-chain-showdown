@@ -5,12 +5,28 @@
 // v2: pops are bigger, and a combo lights the flame badge beside the COMBO box
 // (setFlame): one flame at x2, two at x3+, so a hot streak is visible even
 // between pops.
+// v3: every pop also lands on the persistent last-play strip (setLastPlay),
+// so the latest feedback stays readable in big type after the pop fades —
+// and pops now float over the playfield only, never over the letter ring.
 
 let layer = null;
+let strip = null;
 
 /** Point feedback at the pop layer element (called once from main.js). */
-export function initFeedback(el) {
+export function initFeedback(el, lastPlayEl) {
   layer = el;
+  strip = lastPlayEl || null;
+}
+
+/**
+ * Write the persistent last-play strip: the most recent score, combo, stump
+ * or lost life stays readable in big type after its floating pop has faded,
+ * so a still frame still shows what just happened.
+ */
+export function setLastPlay(text, kind = 'info') {
+  if (!strip) return;
+  strip.textContent = text;
+  strip.className = kind === 'info' ? '' : kind;
 }
 
 /**
@@ -26,6 +42,9 @@ export function pop(text, kind = 'info', { sticky = false } = {}) {
   el.className = `pop ${kind}${sticky ? ' sticky' : ''}`;
   el.textContent = text;
   layer.append(el);
+  // v3: every pop also lands on the persistent strip, so the feedback stays
+  // readable after the float animation ends (and in a still screenshot).
+  setLastPlay(text, kind);
   if (!sticky) {
     el.addEventListener('animationend', () => el.remove());
   }

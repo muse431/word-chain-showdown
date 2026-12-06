@@ -8,6 +8,9 @@
 // The ?shot= scenes at the bottom stage deterministic frames for screenshots.
 // v2: every pool render also updates Lexibot's face + big mood word (botMood),
 // and every scored word updates the combo flame badge (setFlame).
+// v3: pops write the persistent last-play strip (feedback.js), the pool shows
+// sample words (chain-board.js), shot scenes read live pool sizes instead of
+// hard-coded counts, and a lost life also flashes the lives box.
 import { isWord, poolFor, poolSize, validate, wordCount } from './word-bank.js';
 import { createScore, STUMP_BONUS } from './score.js';
 import { takeTurn, thinkMs, botMood } from './lexibot.js';
@@ -23,10 +26,13 @@ const els = {
   note: $('turn-note'), botStatus: $('bot-status'), form: $('word-form'), input: $('word-input'),
   hint: $('hint'), start: $('screen-start'), over: $('screen-over'), app: $('app'),
   status: $('status'), flame: $('flame'), botFace: $('bot-face'), botMood: $('bot-mood'),
+  livesBox: $('lives-box'),
 };
 const RING_CIRCUMFERENCE = 527.8; // 2 * pi * r(84), matches style.css
 const timer = new TurnTimer($('ring-fg'), els.seconds, RING_CIRCUMFERENCE);
-initFeedback($('pops'));
+// v3: feedback pops also write the persistent last-play strip, so the latest
+// score / combo / stump / lost life stays readable after the pop fades.
+initFeedback($('pops'), $('last-play'));
 
 // Words Lexibot may open a duel with; filtered against the bank at load.
 const STARTERS = ['apple', 'tiger', 'planet', 'sunset', 'magic', 'rocket', 'garden', 'puzzle',
@@ -67,7 +73,7 @@ function showBotMood(poolCount) {
 
 function showPoolFor(letter) {
   const count = poolSize(letter, G.used);
-  renderPool(els.pool, letter, count);
+  renderPool(els.pool, letter, count, G.used);
   showBotMood(count);
 }
 
@@ -122,6 +128,7 @@ function loseLife(message) {
   updateHud();
   pop('-1 LIFE', 'bad');
   flash(els.input, 'red');
+  flash(els.livesBox, 'red');
   shake(els.input);
   setHint(message, true);
   els.status.textContent = message;
@@ -270,7 +277,8 @@ function stageShot(name) {
     showPoolFor('x');
     els.pool.classList.add('panic');
     pop('LEXIBOT STUMPED! +50', 'stump', { sticky: true });
-    els.botStatus.textContent = '⚡ Only 3 X words left — I… I stall!';
+    const left = poolSize('x', G.used);
+    els.botStatus.textContent = `⚡ Only ${left} X word${left === 1 ? '' : 's'} left — I… I stall!`;
     els.note.textContent = 'Lexibot stalled — play another X word!';
     setHint(`ONYX ends on a trap letter — and it paid +${onyx.points}.`);
     updateHud();
@@ -279,7 +287,7 @@ function stageShot(name) {
   // 'chain' (and any other name): a duel in full swing, player to move on X.
   stageEntries([['planet', 'bot'], ['tiger', 'you'], ['rabbit', 'bot'], ['tornado', 'you'], ['onyx', 'bot']]);
   G.score.scoreWord('tiger');
-  G.score.scoreWord('tornado');
+  const tornado = G.score.scoreWord('tornado');
   G.required = 'x';
   els.letter.textContent = 'X';
   timer.setFraction(0.55, 7);
@@ -287,6 +295,9 @@ function stageShot(name) {
   els.botStatus.textContent = 'Lexibot plays ONYX. X is a tough one…';
   els.note.textContent = 'Your move — beat the ring.';
   els.input.value = 'xe';
-  setHint('Only 21 words start with X — but XENON is in the bank.');
+  // The +70 for TORNADO is still on screen as a sticky pop and on the
+  // last-play strip, so the frame shows the game's feedback, not just its board.
+  pop(`+${tornado.points}`, 'good', { sticky: true });
+  setHint(`Only ${poolSize('x', G.used)} words start with X — but XENON is in the bank.`);
   updateHud();
 }
