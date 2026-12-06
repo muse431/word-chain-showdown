@@ -6,6 +6,8 @@
 // means its final consonant doubles before -ed / -ing (stop -> stopped / stopping).
 // The generator dedupes everything, keeps words of 3-10 lowercase letters, sorts, and
 // writes the result as one compact comma-joined string the game splits at load.
+// v3: EXTRA_WORDS tops up the thin pools with 29 common words players actually
+// try (yacht, kitten, kayak, quill, verb, villa …) — coverage first, trap intact.
 //
 // Run: node tools/gen-words.mjs   (writes game/src/words-data.js)
 
@@ -524,6 +526,9 @@ yoke yolk young youth zeal zebra zero zest zigzag zinc zip zone zoo zoom xebec x
 `;
 
 // ---- extra vocabulary: hard-letter coverage (x / z / j / v / q starts) + tech ----
+// v3: +29 common words players actually try — thin pools topped up (k 49->59,
+// y 35->46, q 86->89, j 134->136, v 146->150, u 83->85); trap letters stay
+// small enough that Lexibot can still be stalled on them.
 const EXTRA_WORDS = `
 xenon xerox xylem xylophone xray xebec xeric xerography xmas xylitol onyx lynx jinx oryx ibex helix latex vortex cortex climax paradox sphinx
 toolbox inbox detox annex appendix matrix proxy flux zany zealot zealous zenith zephyr zeppelin zillion zinnia zircon
@@ -533,6 +538,8 @@ website internet software hardware keyboard smartphone tablet charger robot came
 battery rocket satellite astronaut galaxy meteor comet orbit lunar solar nebula quasar pulsar zenith
 jargon jasper jaunt jeep jester jigsaw jingle jitters jobless jockey jocular jogger jojoba joker jolly
 jovial joyful jubilant judo jug juicy jumbo jumpy juror jute juvenile oxford oxide ozone oxygen oxbow
+yacht yummy yeti yogurt yonder yap yodel yank kangaroo koala kiwi ketchup kidney kidnap kayak kernel kettle kitten
+union united useful quill quirk queer jaguar joint verb victim villa viper
 `;
 
 // Verb roots whose past tense is irregular: keep the root, never invent -ed / -ing forms for it.
